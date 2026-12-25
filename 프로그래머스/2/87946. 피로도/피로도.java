@@ -1,37 +1,42 @@
 import java.util.*;
+
 class Solution {
+    boolean[] invited;
+    int[][] cpDungeons;
     int max = 0;
     
     public int solution(int k, int[][] dungeons) {
-        boolean[] visited = new boolean[dungeons.length];
-        int depth = 0;
-        int cnt = 0;
-        DFS(dungeons, visited, depth, k, cnt);
+        invited = new boolean[dungeons.length];
+        cpDungeons = dungeons;
         
+        DFS(k, 0, -1);
         return max;
     }
     
-    public void DFS(int[][] dungeons, boolean[] visited, int depth, int k, int cnt){
-        if(depth == dungeons.length) {
-            max = Math.max(max, cnt);
+    public void DFS(int hp, int level, int kind){    
+        if(level > 8){
             return;
         }
         
-        for(int i = 0; i < dungeons.length; i++){
-            
-            if(k < dungeons[i][0] && !visited[i]){ // 던전 입장 불가
-                visited[i] = true;
-                DFS(dungeons, visited, depth + 1, k, cnt);
-                visited[i] = false;
+        if(kind != -1 && hp < cpDungeons[kind][0]){
+            return;
+        }
+        
+        max = Math.max(max, level);
+        
+        for(int i = 0; i < cpDungeons.length; i++){
+            if(invited[i]){
                 continue;
             }
             
-            if(!visited[i]){
-                visited[i] = true;
-                DFS(dungeons, visited, depth + 1, k - dungeons[i][1], cnt + 1);
-                visited[i] = false;
+            invited[i] = true;
+            if(kind == -1){
+                DFS(hp, level + 1, i);
             }
-            
+            else{
+                DFS(hp - cpDungeons[kind][1], level + 1, i);
+            }
+            invited[i] = false;
         }
     }
 }
