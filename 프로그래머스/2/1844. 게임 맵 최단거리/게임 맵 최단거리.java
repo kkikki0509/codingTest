@@ -1,70 +1,45 @@
 import java.util.*;
 
 class Solution {
-    int cnt = 0;
-    
     public int solution(int[][] maps) {
-        Deque<Node> deq = new ArrayDeque<>();
+        Deque<int[]> deq = new ArrayDeque<>();
+        int[] x = {0, 0, 1, -1};
+        int[] y = {1, -1, 0, 0};
         int n = maps.length;
         int m = maps[0].length;
-        boolean[][] visited = new boolean[n][m];
-        boolean flag = false;
+        boolean[][] invited = new boolean[n][m];
+        int ans = 0;
         
-        deq.offerLast(new Node(0, 0, 1));
-        visited[0][0] = true;
+        invited[0][0] = true;
+        deq.offerLast(new int[]{0, 0, 1});
         
         while(!deq.isEmpty()){
-            Node node = deq.pollFirst();    
+            int[] xy = deq.pollFirst();
+            int xP = xy[0];
+            int yP = xy[1];
+            int dist = xy[2];
             
-            int x = node.x;
-            int y = node.y;
-            int dist = node.dist;
-            
-            if(x == n - 1 && y == m - 1){
-                flag = true;
-                cnt = dist;
+            if(xP == n - 1 && yP == m - 1){
+                ans = dist;
                 break;
             }
-                
-            // 좌
-            if(x > 0 && maps[x - 1][y] == 1 && !visited[x - 1][y]){
-                deq.offerLast(new Node(x - 1, y, dist + 1));
-                visited[x - 1][y] = true;
-            }
-            // 우 
-            if(x < n - 1 && maps[x + 1][y] == 1 && !visited[x + 1][y]){
-                deq.offerLast(new Node(x + 1, y, dist + 1));
-                visited[x + 1][y] = true;
-            }                
-            // 상
-            if(y > 0 && maps[x][y - 1] == 1 && !visited[x][y - 1]){
-                deq.offerLast(new Node(x, y - 1, dist + 1));
-                visited[x][y - 1] = true;
-            }
-            // 하
-            if(y < m - 1 && maps[x][y + 1] == 1 && !visited[x][y + 1]){
-                deq.offerLast(new Node(x, y + 1, dist + 1));
-                visited[x][y + 1] = true;
-            }
             
+            for(int i = 0; i < 4; i++){
+                int newX = xP + x[i];
+                int newY = yP + y[i];
+                
+                if(newX >= 0 && newY >= 0 && newX < n && newY < m && maps[newX][newY] == 1 
+                   && !invited[newX][newY]) {
+                    invited[newX][newY] = true;
+                    deq.offerLast(new int[]{newX, newY, dist + 1});
+                }
+            }
         }
         
-        if(!flag){
-            cnt = -1;
+        if(ans == 0){
+            ans = -1;
         }
         
-        return cnt;
-    }
-    
-    class Node{
-        int x;
-        int y;
-        int dist;
-        
-        public Node(int x, int y, int dist){
-            this.x = x;
-            this.y = y;
-            this.dist = dist;
-        }
+        return ans;
     }
 }
