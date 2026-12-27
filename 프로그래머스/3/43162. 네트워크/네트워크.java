@@ -43,7 +43,6 @@ class Solution {
             int nearNode = arr[node].get(i);
             
             if(!invited[nearNode]){    
-                System.out.println("현재 방문할 노드 : " + nearNode);
                 DFS(nearNode);
             }
         }
