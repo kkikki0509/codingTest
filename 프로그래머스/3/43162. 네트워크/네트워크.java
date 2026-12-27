@@ -1,51 +1,27 @@
-import java.util.*;
-
 class Solution {
-    int[][] cpComputers;
     boolean[] invited;
-    ArrayList<Integer>[] arr;
-    int cnt = 0;
-    
     public int solution(int n, int[][] computers) {
-        arr = new ArrayList[n + 1]; // 1~n
-        cpComputers = computers;
-        invited = new boolean[n + 1]; // 1~n
+        invited = new boolean[n];
+        int ans = 0;
         
-        for(int i = 1; i <= n; i++){ // 1~n
-            arr[i] = new ArrayList<>();
+        for(int node = 0; node < n; node++){
+            if(!invited[node]){
+                invited[node] = true;
+                DFS(node, computers);
+                ans++;
+            }    
         }
-        
-        for(int i = 0; i < n; i++){
-            for(int j = 0; j < computers[i].length; j++){
-                
-                if(i != j && computers[i][j] == 1){
-                    arr[i + 1].add(j + 1); // 1~n
-                }
-            }
-        }
-        
-        for(int i = 1; i <= n; i++){
-            if(!invited[i]){
-                DFS(i);
-                cnt++;
-            }
-        }
-        
-        return cnt;
+        return ans;
     }
     
-    public void DFS(int node){
+    public void DFS(int node, int[][] computers){
         
-        invited[node] = true;
-        
-        for(int i = 0; i < arr[node].size(); i++){
-            
-            int nearNode = arr[node].get(i);
-            
-            if(!invited[nearNode]){    
-                DFS(nearNode);
+        for(int next = 0; next < computers[node].length; next++){
+            if(computers[node][next] == 1 && !invited[next]){
+                invited[next] = true;
+                
+                DFS(next, computers);
             }
         }
-        
     }
 }
